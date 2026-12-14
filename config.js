@@ -44,16 +44,16 @@ window.DASHBOARD_CONFIG = {
     { name: "Brock University", id: "I186803428", color: "#CC0000" },
     { name: "Cape Breton University", id: "I10213569", color: "#005DAA" },
     { name: "Capilano University", id: "I198014706", color: "#007F70" },
-    { name: "Carleton University", id: "I67031392", color: "#C8102E" },
+    { name: "Carleton University", id: "I67031392", color: "#C8102E" },*/
     { name: "Concordia University", id: "I60158472", color: "#912338" },
-    { name: "Concordia University of Edmonton", id: "I131564278", color: "#005A9C" },
+  /*  { name: "Concordia University of Edmonton", id: "I131564278", color: "#005A9C" },
     { name: "Dalhousie University", id: "I129902397", color: "#F15A22" },*/
     
     { name: "École de technologie supérieure", id: "I9736820", color: "#007D8A" }
     /*
-    { name: "École nationale d'administration publique", id: "I31571312", color: "#005EB8" },
-    { name: "École Polytechnique de Montréal", id: "I45683168", color: "#003DA5" }, // REVIEW
-    { name: "HEC Montréal", id: "I108192572", color: "#005EB8" },
+    { name: "École nationale d'administration publique", id: "I31571312", color: "#005EB8" },*/
+    { name: "École Polytechnique de Montréal", id: "I45683168", color: "#003DA5" },
+   /* { name: "HEC Montréal", id: "I108192572", color: "#005EB8" },
     { name: "Institut national de la recherche scientifique", id: "I39481719", color: "#007F70" },
     { name: "Kwantlen Polytechnic University", id: "I30108710", color: "#006F53" },
     { name: "Lakehead University", id: "I72541430", color: "#005A9C" },
@@ -85,10 +85,10 @@ window.DASHBOARD_CONFIG = {
     { name: "Trinity Western University", id: "I24370400", color: "#003A70" },
     { name: "Université de Hearst", id: "I306551341", color: "#007C8A" },
     { name: "Université de l'Ontario français", id: "I4387155242", color: "#005B8F" },
-    { name: "Université de Moncton", id: "I154799132", color: "#004A80" },
+    { name: "Université de Moncton", id: "I154799132", color: "#004A80" },*/
     { name: "Université de Montréal", id: "I70931966", color: "#005B9F" },
-    { name: "Université de Sherbrooke", id: "I135117807", color: "#005E8C" },
-    { name: "Université du Québec", id: "I49663120", color: "#007A53" },
+    { name: "Université de Sherbrooke", id: "I135117807", color: "#005E8C" }
+   /* { name: "Université du Québec", id: "I49663120", color: "#007A53" },
     { name: "Université du Québec à Chicoutimi", id: "I104914703", color: "#006E83" },
     { name: "Université du Québec à Montréal", id: "I159129438", color: "#007A53" },
     { name: "Université du Québec à Rimouski", id: "I182451676", color: "#005F9E" },

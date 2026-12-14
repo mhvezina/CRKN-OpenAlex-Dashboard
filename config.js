@@ -6,17 +6,17 @@
  */
 window.DASHBOARD_CONFIG = {
   // Shown in the browser tab and the page header
-  title: "CRKN Publication Dashboard",
+  title: "ETS Publication Dashboard",
 
   // Short name for the group, used in headings such as "SEC Collaboration Heatmap"
-  groupName: "CRKN",
+  groupName: "ETS",
 
   // Label for the option that combines every institution below
   allInstitutionsLabel: "All CRKN Institutions",
 
   // Sent to OpenAlex with each request so they can contact you about heavy usage.
   // Use an address you are comfortable sharing with OpenAlex.
-  contactEmail: "",
+  contactEmail: "marie-helene.vezina@etsmtl.ca",
 
   // Optional OpenAlex API key (https://openalex.org/settings/api).
   // Without one, OpenAlex allows roughly 1,000 requests per day per IP address.
@@ -36,7 +36,7 @@ window.DASHBOARD_CONFIG = {
   // Institutions to include. Find OpenAlex IDs at https://openalex.org (search an institution;
   // the ID starts with "I"). Colors are used for the institution badge and benchmark chart.
   institutions: [
-    { name: "Acadia University", id: "I92688161", color: "#B30838" },
+/*    { name: "Acadia University", id: "I92688161", color: "#B30838" },
     { name: "Algoma University", id: "I86519414", color: "#006A53" },
     { name: "Athabasca University", id: "I86897205", color: "#006B3F" },
     { name: "Bishop's University", id: "I113281461", color: "#4B2E83" },
@@ -47,8 +47,10 @@ window.DASHBOARD_CONFIG = {
     { name: "Carleton University", id: "I67031392", color: "#C8102E" },
     { name: "Concordia University", id: "I60158472", color: "#912338" },
     { name: "Concordia University of Edmonton", id: "I131564278", color: "#005A9C" },
-    { name: "Dalhousie University", id: "I129902397", color: "#F15A22" },
-    { name: "École de technologie supérieure", id: "I9736820", color: "#007D8A" },
+    { name: "Dalhousie University", id: "I129902397", color: "#F15A22" },*/
+    
+    { name: "École de technologie supérieure", id: "I9736820", color: "#007D8A" }
+    /*
     { name: "École nationale d'administration publique", id: "I31571312", color: "#005EB8" },
     { name: "École Polytechnique de Montréal", id: "I45683168", color: "#003DA5" }, // REVIEW
     { name: "HEC Montréal", id: "I108192572", color: "#005EB8" },
@@ -117,6 +119,6 @@ window.DASHBOARD_CONFIG = {
     { name: "Western University", id: "I125749732", color: "#4F2683" },
     { name: "Wilfrid Laurier University", id: "I75381157", color: "#6B1F3A" },
     { name: "York University", id: "I192455969", color: "#E31837" },
-    { name: "Yukon University", id: "I170481763", color: "#0055A4" },
+    { name: "Yukon University", id: "I170481763", color: "#0055A4" },*/
   ]
 };

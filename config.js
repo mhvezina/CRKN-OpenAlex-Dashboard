@@ -16,7 +16,7 @@ window.DASHBOARD_CONFIG = {
 
   // Sent to OpenAlex with each request so they can contact you about heavy usage.
   // Use an address you are comfortable sharing with OpenAlex.
-  contactEmail: "biblio.sys@etsmtl.ca",
+  contactEmail: "",
 
   // Optional OpenAlex API key (https://openalex.org/settings/api).
   // Without one, OpenAlex allows roughly 1,000 requests per day per IP address.

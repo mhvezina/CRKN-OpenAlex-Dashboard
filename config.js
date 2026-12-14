@@ -49,7 +49,7 @@ window.DASHBOARD_CONFIG = {
   /*  { name: "Concordia University of Edmonton", id: "I131564278", color: "#005A9C" },
     { name: "Dalhousie University", id: "I129902397", color: "#F15A22" },*/
     
-    { name: "École de technologie supérieure", id: "I9736820", color: "#007D8A" }
+    { name: "École de technologie supérieure", id: "I9736820", color: "#007D8A" },
     /*
     { name: "École nationale d'administration publique", id: "I31571312", color: "#005EB8" },*/
     { name: "École Polytechnique de Montréal", id: "I45683168", color: "#003DA5" },

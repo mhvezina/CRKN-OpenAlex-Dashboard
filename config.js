@@ -12,7 +12,7 @@ window.DASHBOARD_CONFIG = {
   groupName: "ETS",
 
   // Label for the option that combines every institution below
-  allInstitutionsLabel: "All CRKN Institutions",
+  allInstitutionsLabel: "Groupe de qqs Institutions",
 
   // Sent to OpenAlex with each request so they can contact you about heavy usage.
   // Use an address you are comfortable sharing with OpenAlex.
@@ -27,7 +27,7 @@ window.DASHBOARD_CONFIG = {
   googleAnalyticsId: "",
 
   // Earliest year offered in the year filters
-  minYear: 2010,
+  minYear: 2016,
 
   // Optional image shown at the top of the UN SDGs tab, e.g. "images/un_sdgs.png".
   // Leave empty to hide it. Check the UN's usage guidelines before using their SDG graphics.

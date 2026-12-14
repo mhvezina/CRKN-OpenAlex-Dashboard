@@ -1242,7 +1242,7 @@
         const visit = async (lo, hi) => {
           if (failed || isStale()) return;
           const f = `${baseFilter},${field}:${lo}-${hi}`;
-          const d = await fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(f)}&group_by=${field}&per-page=200`, { cache: false });
+          const d = await fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(f)}&group_by=${field}&per-page=200`, { cache: false });
           if (!d || !Array.isArray(d.group_by)) { failed = true; return; }
 
           const groups = d.group_by;
@@ -1272,7 +1272,7 @@
 
       // Highest cited_by_count among matching works (keeps the range search short)
       async function maxCitedByCount(baseFilter) {
-        const d = await fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(baseFilter)}&sort=cited_by_count:desc&per-page=1&select=cited_by_count`, { cache: false });
+        const d = await fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(baseFilter)}&sort=cited_by_count:desc&per-page=1&select=cited_by_count`, { cache: false });
         if (!d) return null;
         return Number(d.results?.[0]?.cited_by_count) || 0;
       }
@@ -1437,13 +1437,13 @@
         // Respects type/domain filters; OA status is what this chart splits by, so it is not applied
         const baseF = buildFilter(instId, { includeOAStatusFilter: false });
         const [totalRes, oaRes, goldRes, greenRes, hybridRes, closedRes, diamondRes] = await Promise.all([
-          fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(baseF)}&group_by=publication_year`),
-          fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(baseF + ',open_access.is_oa:true')}&group_by=publication_year`),
-          fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(baseF + ',open_access.oa_status:gold')}&group_by=publication_year`),
-          fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(baseF + ',open_access.oa_status:green')}&group_by=publication_year`),
-          fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(baseF + ',open_access.oa_status:hybrid')}&group_by=publication_year`),
-          fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(baseF + ',open_access.oa_status:closed')}&group_by=publication_year`),
-          fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(baseF + ',open_access.oa_status:diamond')}&group_by=publication_year`)
+          fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(baseF)}&group_by=publication_year`),
+          fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(baseF + ',open_access.is_oa:true')}&group_by=publication_year`),
+          fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(baseF + ',open_access.oa_status:gold')}&group_by=publication_year`),
+          fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(baseF + ',open_access.oa_status:green')}&group_by=publication_year`),
+          fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(baseF + ',open_access.oa_status:hybrid')}&group_by=publication_year`),
+          fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(baseF + ',open_access.oa_status:closed')}&group_by=publication_year`),
+          fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(baseF + ',open_access.oa_status:diamond')}&group_by=publication_year`)
         ]);
         if (gen !== refreshGen) return;
 
@@ -1525,7 +1525,7 @@
       async function updateGroupDoughnut(groupBy, canvasId) {
         const gen = refreshGen;
         const f = buildFilter(instId, { includeOAStatusFilter: true });
-        const data = await fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(f)}&group_by=${groupBy}`);
+        const data = await fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(f)}&group_by=${groupBy}`);
         if (gen !== refreshGen) return;
         const groups = data?.group_by || [];
         const totalCount = groups.reduce((sum, d) => sum + d.count, 0);
@@ -1548,7 +1548,7 @@
       async function updateTreemap() {
         const gen = refreshGen;
         const f = buildFilter(instId, { includeOAStatusFilter: true });
-        const url = `https://api.openalex.org/works?filter=${encodeURIComponent(f)}&group_by=primary_topic.field.id`;
+        const url = `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(f)}&group_by=primary_topic.field.id`;
         const data = await fetchJson(url);
         if (gen !== refreshGen) return;
         document.getElementById('treemapBack').style.display = 'none';
@@ -1638,7 +1638,7 @@
         for (let i = 0; i < partnerIds.length; i += 100) batches.push(partnerIds.slice(i, i + 100));
         const [world, lookups] = await Promise.all([
           getWorldAtlas().catch(() => null),
-          Promise.all(batches.map(b => fetchJson(`https://api.openalex.org/institutions?filter=openalex_id:${b.join("|")}&select=id,display_name,geo&per-page=100`)))
+          Promise.all(batches.map(b => fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/institutions?filter=openalex_id:${b.join("|")}&select=id,display_name,geo&per-page=100`)))
         ]);
         if (gen !== refreshGen) return;
         if (!world) { message("Couldn't load the world map.", "text-danger"); return; }
@@ -1742,7 +1742,7 @@
       async function updateFunderChart() {
         const gen = refreshGen;
         const f = buildFilter(instId, { includeOAStatusFilter: true });
-        const url = `https://api.openalex.org/works?filter=${encodeURIComponent(f)}&group_by=funders.id`;
+        const url = `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(f)}&group_by=funders.id`;
         const data = await fetchJson(url);
         if (gen !== refreshGen) return;
         const groups = (data?.group_by || []).slice(0, 10);
@@ -1763,7 +1763,7 @@
         const gen = refreshGen;
         const tbody = document.getElementById(tbodyId);
         if (!tbody) return;
-        const data = await fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(f)}&group_by=primary_topic.id`);
+        const data = await fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(f)}&group_by=primary_topic.id`);
         if (gen !== refreshGen) return;
         if (!data) { tbody.innerHTML = loadErrorRow(2); return; }
 
@@ -1806,7 +1806,7 @@
         const filter = buildFilter(instId);
 
         // Get the top 20 authors based on current filters
-        const groupUrl = `https://api.openalex.org/works?filter=${encodeURIComponent(filter)}&group_by=authorships.author.id&per-page=20`;
+        const groupUrl = `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(filter)}&group_by=authorships.author.id&per-page=20`;
         const groupData = await fetchJson(groupUrl);
         if (gen !== refreshGen) return;
 
@@ -1898,7 +1898,7 @@
         const f = buildFilter(instId, { includeOAStatusFilter: true }) + `,authorships.author.id:${authorId}`;
 
         // 1) Recent works
-        const worksUrl = `https://api.openalex.org/works?filter=${encodeURIComponent(f)}&sort=publication_date:desc&per-page=10&select=id,display_name,publication_date,open_access`;
+        const worksUrl = `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(f)}&sort=publication_date:desc&per-page=10&select=id,display_name,publication_date,open_access`;
         const worksData = await fetchJson(worksUrl);
         if (stale()) return;
 
@@ -1919,7 +1919,7 @@
         }).join("") : `<tr><td colspan="3" class="text-muted small">No works found in the current filters.</td></tr>`;
 
         // 2) Top journals (journal sources)
-        const journalsUrl = `https://api.openalex.org/works?filter=${encodeURIComponent(f + ',primary_location.source.type:journal')}&group_by=primary_location.source.id`;
+        const journalsUrl = `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(f + ',primary_location.source.type:journal')}&group_by=primary_location.source.id`;
         const journalsData = await fetchJson(journalsUrl);
         if (stale()) return;
         const journals = (journalsData?.group_by || []).slice(0, 10);
@@ -1937,7 +1937,7 @@
 
         // 3) Top co-authors (within same filtered works)
         // Group by author, exclude the selected author, take top 10
-        const coUrl = `https://api.openalex.org/works?filter=${encodeURIComponent(f)}&group_by=authorships.author.id`;
+        const coUrl = `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(f)}&group_by=authorships.author.id`;
         const coData = await fetchJson(coUrl);
         if (stale()) return;
         const coauthors = (coData?.group_by || [])
@@ -1972,7 +1972,7 @@
         const base = buildFilter(instId, { includeOAStatusFilter: true });
 
         // 1) Top authors for the selected institution under current filters
-        const topUrl = `https://api.openalex.org/works?filter=${encodeURIComponent(base)}&group_by=authorships.author.id&per-page=${topAuthors}`;
+        const topUrl = `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(base)}&group_by=authorships.author.id&per-page=${topAuthors}`;
         const topData = await fetchJson(topUrl);
         const top = topData?.group_by || [];
 
@@ -2022,7 +2022,7 @@
         // then grouping by authorships.author.id.
         const tasks = topIds.map(aid => async () => {
           const f = base + `,authorships.author.id:${aid}`;
-          const coUrl = `https://api.openalex.org/works?filter=${encodeURIComponent(f)}&group_by=authorships.author.id&per-page=${topCoauthors + 1}`;
+          const coUrl = `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(f)}&group_by=authorships.author.id&per-page=${topCoauthors + 1}`;
           const coData = await cachedFetch(coUrl);
 
           const cos = (coData?.group_by || [])
@@ -2290,7 +2290,7 @@
       if (active.type)      f += `,type:${active.type}`;
       if (active.domain)    f += `,primary_topic.domain.id:${active.domain}`;
 
-      const url  = `https://api.openalex.org/works?filter=${encodeURIComponent(f)}&group_by=publication_year`;
+      const url  = `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(f)}&group_by=publication_year`;
       const data = await fetchJson(url);
       if (authorModalId !== authorId) return;
 
@@ -2348,7 +2348,7 @@
       if (includeDomain && active.domain) f += `,primary_topic.domain.id:${active.domain}`;
       f += `,authorships.author.id:${topAuthorIds.slice(0, 50).join("|")}`;
 
-      const data = await fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(f)}&group_by=${groupBy}`);
+      const data = await fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(f)}&group_by=${groupBy}`);
       if (gen !== refreshGen) return;
       if (!data) return showEmpty("Couldn't load this data from OpenAlex.");
 
@@ -2411,7 +2411,7 @@
           }
 
           // Top publishers list (ranked)
-          const groupUrl = `https://api.openalex.org/works?filter=${encodeURIComponent(base)}&group_by=primary_location.source.publisher_lineage&per-page=15`;
+          const groupUrl = `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(base)}&group_by=primary_location.source.publisher_lineage&per-page=15`;
           const groupData = await fetchJson(groupUrl);
           if (gen !== refreshGen) return;
           if (!groupData) {
@@ -2432,7 +2432,7 @@
             // Only cache when we get a real response from OpenAlex
             if (publishersCache[filterStr] != null) return publishersCache[filterStr];
 
-            const u = `https://api.openalex.org/works?filter=${encodeURIComponent(filterStr)}&per-page=1`;
+            const u = `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(filterStr)}&per-page=1`;
 
             // Small retry (helps when OpenAlex is briefly throttling)
             const j = await fetchJson(u);
@@ -2544,7 +2544,7 @@
 
           // Top journals list (journal sources only)
           const groupUrl =
-            `https://api.openalex.org/works?filter=${encodeURIComponent(base + ",primary_location.source.type:journal")}` +
+            `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(base + ",primary_location.source.type:journal")}` +
             `&group_by=primary_location.source.id&per-page=15`;
 
           const groupData = await fetchJson(groupUrl);
@@ -2566,7 +2566,7 @@
           const cachedCount = async (filterStr) => {
             if (journalsCache[filterStr] != null) return journalsCache[filterStr];
 
-            const u = `https://api.openalex.org/works?filter=${encodeURIComponent(filterStr)}&per-page=1`;
+            const u = `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(filterStr)}&per-page=1`;
 
             const j = await fetchJson(u);
             if (!j || !j.meta) return 0;
@@ -2581,7 +2581,7 @@
             const k = `source:${sid}`;
             if (journalsCache[k]) return journalsCache[k];
 
-            const j = await fetchJson(`https://api.openalex.org/sources/${sid}?select=id,host_organization,host_organization_name`);
+            const j = await fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/sources/${sid}?select=id,host_organization,host_organization_name`);
             journalsCache[k] = j || null; // ok to cache null for source
             return journalsCache[k];
           };
@@ -2684,7 +2684,7 @@
     const base = buildFilter(instId, { includeOAStatusFilter: true });
 
     // Group by publisher lineage
-    const groupUrl = `https://api.openalex.org/works?filter=${encodeURIComponent(base)}&group_by=primary_location.source.publisher_lineage&per-page=${Math.max(25, topN)}`;
+    const groupUrl = `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(base)}&group_by=primary_location.source.publisher_lineage&per-page=${Math.max(25, topN)}`;
     const groupData = await fetchJson(groupUrl);
     if (gen !== refreshGen) return;
     if (!groupData) {
@@ -2707,7 +2707,7 @@
     const seriesFor = async (pubId) => {
       if (pubTrendCache[pubId]) return pubTrendCache[pubId];
       const f = `${base},primary_location.source.publisher_lineage:${pubId}`;
-      const j = await fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(f)}&group_by=publication_year`);
+      const j = await fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(f)}&group_by=publication_year`);
       if (!j) return null; // don't cache failures
       const byYear = Object.fromEntries((j.group_by || []).map(d => [Number(d.key), Number(d.count) || 0]));
       return (pubTrendCache[pubId] = years.map(y => byYear[y] || 0));
@@ -2807,10 +2807,10 @@ async function openPublisherModal(pid, name) {
       `,primary_location.source.publisher_lineage:${pid}`;
 
     const [totalJ, oaJ, oaBreak, journals] = await Promise.all([
-      fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(baseAll)}&per-page=1`),
-      fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(baseNoOA + ",open_access.is_oa:true")}&per-page=1`),
-      fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(baseNoOA)}&group_by=open_access.oa_status`),
-      fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(baseAll + ",primary_location.source.type:journal")}&group_by=primary_location.source.id&per-page=10`)
+      fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(baseAll)}&per-page=1`),
+      fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(baseNoOA + ",open_access.is_oa:true")}&per-page=1`),
+      fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(baseNoOA)}&group_by=open_access.oa_status`),
+      fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(baseAll + ",primary_location.source.type:journal")}&group_by=primary_location.source.id&per-page=10`)
     ]);
     if (!stillCurrent()) return;
 
@@ -3016,8 +3016,8 @@ async function calcPublisherModalAPC() {
         const fRecent = buildFilterYR(instId, recentRange, { includeOAStatusFilter: true });
         const fBase   = buildFilterYR(instId, baseRange,   { includeOAStatusFilter: true });
 
-        const urlRecent = `https://api.openalex.org/works?filter=${encodeURIComponent(fRecent)}&group_by=primary_topic.id`;
-        const urlBase   = `https://api.openalex.org/works?filter=${encodeURIComponent(fBase)}&group_by=primary_topic.id`;
+        const urlRecent = `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(fRecent)}&group_by=primary_topic.id`;
+        const urlBase   = `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(fBase)}&group_by=primary_topic.id`;
 
         const [recentData, baseData] = await Promise.all([cachedFetch(urlRecent), cachedFetch(urlBase)]);
         const recentGB = recentData?.group_by || [];
@@ -3083,7 +3083,7 @@ async function calcPublisherModalAPC() {
           const tasks = researchPartners.map(p => async () => {
             const fShared = buildFilterYR(instId, recentRange, { includeOAStatusFilter: true }) +
               `,authorships.institutions.lineage:${p.id},primary_topic.id:${topic.topicId}`;
-            const u = `https://api.openalex.org/works?filter=${encodeURIComponent(fShared)}&per-page=1`;
+            const u = `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(fShared)}&per-page=1`;
             const j = await cachedFetch(u);
             const c = Number(j?.meta?.count) || 0;
             if (c === 0) {
@@ -3107,7 +3107,7 @@ async function calcPublisherModalAPC() {
           const tasks = researchPartners.map(p => async () => {
             // partner’s volume in this topic (recent window)
             const fPartnerTopic = buildFilterYR(p.id, recentRange, { includeOAStatusFilter: true }) + `,primary_topic.id:${topic.topicId}`;
-            const u = `https://api.openalex.org/works?filter=${encodeURIComponent(fPartnerTopic)}&per-page=1`;
+            const u = `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(fPartnerTopic)}&per-page=1`;
             const j = await cachedFetch(u);
             const partnerRecent = Number(j?.meta?.count) || 0;
 
@@ -3116,7 +3116,7 @@ async function calcPublisherModalAPC() {
             // novelty: ensure 0 shared works in this topic
             const fShared = buildFilterYR(instId, recentRange, { includeOAStatusFilter: true }) +
               `,authorships.institutions.lineage:${p.id},primary_topic.id:${topic.topicId}`;
-            const u2 = `https://api.openalex.org/works?filter=${encodeURIComponent(fShared)}&per-page=1`;
+            const u2 = `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(fShared)}&per-page=1`;
             const j2 = await cachedFetch(u2);
             const shared = Number(j2?.meta?.count) || 0;
             if (shared !== 0) return null;
@@ -3147,7 +3147,7 @@ async function calcPublisherModalAPC() {
           const { topic, partner } = pair;
 
           const fAuthors = buildFilterYR(partner.id, recentRange, { includeOAStatusFilter: true }) + `,primary_topic.id:${topic.topicId}`;
-          const uAuthors = `https://api.openalex.org/works?filter=${encodeURIComponent(fAuthors)}&group_by=authorships.author.id`;
+          const uAuthors = `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(fAuthors)}&group_by=authorships.author.id`;
           const jAuthors = await cachedFetch(uAuthors);
           const authorsGB = (jAuthors?.group_by || []).slice(0, 3); // top 3 authors
 
@@ -3158,7 +3158,7 @@ async function calcPublisherModalAPC() {
             // confirm no collaborations (author + selected institution + topic)
             const fCheck = buildFilterYR(instId, recentRange, { includeOAStatusFilter: true }) +
               `,authorships.author.id:${authorId},primary_topic.id:${topic.topicId}`;
-            const uCheck = `https://api.openalex.org/works?filter=${encodeURIComponent(fCheck)}&per-page=1`;
+            const uCheck = `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(fCheck)}&per-page=1`;
             const jCheck = await cachedFetch(uCheck);
             const cCheck = Number(jCheck?.meta?.count) || 0;
 
@@ -3273,7 +3273,7 @@ async function calcPublisherModalAPC() {
       await Promise.all(partnerIds.map(async (pid) => {
         if (pid === activeId) { countsByPartner[pid] = 0; return; }
         const f = `${baseFilter},authorships.institutions.lineage:${pid}`;
-        const u = `https://api.openalex.org/works?filter=${encodeURIComponent(f)}&per-page=1`;
+        const u = `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(f)}&per-page=1`;
         const j = await fetchJson(u);
         countsByPartner[pid] = j?.meta?.count ?? 0;
       }));
@@ -3403,9 +3403,9 @@ async function calcPublisherModalAPC() {
         const f = buildFilter(instId, { includeOAStatusFilter: true });
 
         const [meta, oaMeta, retractMeta] = await Promise.all([
-          fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(f)}&per-page=1`),
-          fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(f + ',open_access.is_oa:true')}&per-page=1`),
-          fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(f + ',is_retracted:true')}&per-page=1`)
+          fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(f)}&per-page=1`),
+          fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(f + ',open_access.is_oa:true')}&per-page=1`),
+          fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(f + ',is_retracted:true')}&per-page=1`)
         ]);
         if (gen !== refreshGen) return;
 
@@ -3427,11 +3427,11 @@ async function calcPublisherModalAPC() {
         const f = buildFilter(instId, { includeOAStatusFilter: true });
         const ids = String(instId).split("|");
         const [data, own, children] = await Promise.all([
-          fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(f)}&group_by=authorships.institutions.lineage`),
+          fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(f)}&group_by=authorships.institutions.lineage`),
           // Parent systems (e.g. a state university system) share every work, so exclude them too
-          fetchJson(`https://api.openalex.org/institutions?filter=openalex_id:${ids.join("|")}&select=id,lineage&per-page=50`),
+          fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/institutions?filter=openalex_id:${ids.join("|")}&select=id,lineage&per-page=50`),
           // So are the institution's own units (its hospital, cancer center, …)
-          fetchJson(`https://api.openalex.org/institutions?filter=lineage:${ids.join("|")}&select=id&per-page=200`)
+          fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/institutions?filter=lineage:${ids.join("|")}&select=id&per-page=200`)
         ]);
         if (gen !== refreshGen) return;
         const ownIds = new Set(ids);
@@ -3471,7 +3471,7 @@ async function calcPublisherModalAPC() {
         moreBtn.disabled = true;
         const f = buildFilter(instId, { includeOAStatusFilter: true });
         const select = "id,display_name,type,open_access,publication_date,apc_paid";
-        const data = await fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(f)}&sort=publication_date:desc&page=${page}&per-page=${WORKS_PAGE_SIZE}&select=${select}`);
+        const data = await fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(f)}&sort=publication_date:desc&page=${page}&per-page=${WORKS_PAGE_SIZE}&select=${select}`);
         if (gen !== refreshGen) return;
         moreBtn.disabled = false;
 
@@ -3529,12 +3529,12 @@ async function calcPublisherModalAPC() {
         const peerF = buildFilter(peerInstId, { includeOAStatusFilter: true });
 
         const [myMeta, myOA, myRetr, peerMeta, peerOA, peerRetr] = await Promise.all([
-          fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(myF)}&per-page=1`),
-          fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(myF + ',open_access.is_oa:true')}&per-page=1`),
-          fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(myF + ',is_retracted:true')}&per-page=1`),
-          fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(peerF)}&per-page=1`),
-          fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(peerF + ',open_access.is_oa:true')}&per-page=1`),
-          fetchJson(`https://api.openalex.org/works?filter=${encodeURIComponent(peerF + ',is_retracted:true')}&per-page=1`)
+          fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(myF)}&per-page=1`),
+          fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(myF + ',open_access.is_oa:true')}&per-page=1`),
+          fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(myF + ',is_retracted:true')}&per-page=1`),
+          fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(peerF)}&per-page=1`),
+          fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(peerF + ',open_access.is_oa:true')}&per-page=1`),
+          fetchJson(`https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(peerF + ',is_retracted:true')}&per-page=1`)
         ]);
         if (gen !== refreshGen || peerF !== buildFilter(peerInstId, { includeOAStatusFilter: true })) return;
 
@@ -3822,7 +3822,7 @@ async function loadTopFunders() {
 
   // NOTE: OpenAlex funder metadata is often sparse; group_by=funders.id uses funders array when present
   const f = buildFilter(instId, { includeOAStatusFilter: true });
-  const url = `https://api.openalex.org/works?filter=${encodeURIComponent(f)}&group_by=funders.id`;
+  const url = `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(f)}&group_by=funders.id`;
   const gen = refreshGen;
   const data = await fetchJson(url);
   if (gen !== refreshGen) return;
@@ -3948,7 +3948,7 @@ async function updateSelectedFunderTrend() {
   if (status) status.textContent = "Loading trend…";
 
   const f = buildFilter(instId, { includeOAStatusFilter: true }) + `,funders.id:${selectedFunderId}`;
-  const url = `https://api.openalex.org/works?filter=${encodeURIComponent(f)}&group_by=publication_year`;
+  const url = `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(f)}&group_by=publication_year`;
   const forFunder = selectedFunderId, gen = refreshGen;
   const data = await fetchJson(url);
   if (forFunder !== selectedFunderId || gen !== refreshGen) return;
@@ -4002,7 +4002,7 @@ async function updateSelectedFunderOA() {
   if (body) body.innerHTML = `<tr><td colspan="3" class="text-center py-4">Loading…</td></tr>`;
 
   const f = buildFilter(instId, { includeOAStatusFilter: false }) + `,funders.id:${selectedFunderId}`;
-  const url = `https://api.openalex.org/works?filter=${encodeURIComponent(f)}&group_by=open_access.oa_status`;
+  const url = `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(f)}&group_by=open_access.oa_status`;
   const forFunder = selectedFunderId, gen = refreshGen;
   const data = await fetchJson(url);
   if (forFunder !== selectedFunderId || gen !== refreshGen) return;
@@ -4045,7 +4045,7 @@ async function updateSelectedFunderTopics() {
   if (body) body.innerHTML = `<tr><td colspan="2" class="text-center py-4">Loading…</td></tr>`;
 
   const f = buildFilter(instId, { includeOAStatusFilter: false }) + `,funders.id:${selectedFunderId}`;
-  const url = `https://api.openalex.org/works?filter=${encodeURIComponent(f)}&group_by=primary_topic.id`;
+  const url = `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(f)}&group_by=primary_topic.id`;
   const forFunder = selectedFunderId, gen = refreshGen;
   const data = await fetchJson(url);
   if (forFunder !== selectedFunderId || gen !== refreshGen) return;
@@ -4160,7 +4160,7 @@ async function updateSDGs() {
     // Keep this consistent with the rest of the dashboard filters (OA status, year range, etc.)
     const f = buildFilter(instId, { includeOAStatusFilter: true });
 
-    const url = `https://api.openalex.org/works?filter=${encodeURIComponent(f)}&group_by=sustainable_development_goals.id`;
+    const url = `https://openalex-proxy-ets.marie-helene-vezina.workers.dev/works?filter=${encodeURIComponent(f)}&group_by=sustainable_development_goals.id`;
     const gen = refreshGen;
     const data = await fetchJson(url);
     if (gen !== refreshGen) return;
